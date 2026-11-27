@@ -20,27 +20,35 @@ do
   parse_string = _2amodule_2a["parse-string"]
 end
 local function array_of_strings_step(value, index)
-  if (value[index] == nil) then
+  local case_1_ = value[index]
+  if (case_1_ == nil) then
     return true
   else
-    if (type(value[index]) == "string") then
+    local _ = case_1_
+    local case_2_ = type(value[index])
+    if (case_2_ == "string") then
       return array_of_strings_step(value, (index + 1))
     else
+      local _0 = case_2_
       return false
     end
   end
 end
 local function array_of_strings_3f(value)
-  if (type(value) == "table") then
+  local case_5_ = type(value)
+  if (case_5_ == "table") then
     return array_of_strings_step(value, 1)
   else
+    local _ = case_5_
     return false
   end
 end
 local function integer_3f(value)
-  if (type(value) == "number") then
+  local case_7_ = type(value)
+  if (case_7_ == "number") then
     return (value == math.floor(value))
   else
+    local _ = case_7_
     return false
   end
 end
@@ -48,9 +56,12 @@ local function valid_index_3f(index)
   if (index == nil) then
     return true
   else
-    if integer_3f(index) then
+    local _ = index
+    local case_9_ = integer_3f(index)
+    if (case_9_ == true) then
       return (index >= 0)
     else
+      local _0 = case_9_
       return false
     end
   end
@@ -61,41 +72,48 @@ local function valid_rule_values_3f(rule)
   local index = rule[3]
   if (kind == "block") then
     return (integer_3f(value) and (value >= 0) and (index == nil))
+  elseif (kind == "inner") then
+    return ((value == 0) and valid_index_3f(index))
   else
-    if (kind == "inner") then
-      return ((value == 0) and valid_index_3f(index))
-    else
-      return false
-    end
+    local _ = kind
+    return false
   end
 end
 local function valid_rule_3f(rule)
   return ((type(rule) == "table") and (type(rule[1]) == "string") and valid_rule_values_3f(rule))
 end
 local function valid_rule_list_step(value, index)
-  if (index > #value) then
+  local case_13_ = (index > #value)
+  if (case_13_ == true) then
     return true
   else
-    if valid_rule_3f(value[index]) then
+    local _ = case_13_
+    local case_14_ = valid_rule_3f(value[index])
+    if (case_14_ == true) then
       return valid_rule_list_step(value, (index + 1))
     else
+      local _0 = case_14_
       return false
     end
   end
 end
 local function valid_rule_list_3f(value)
-  if (type(value) == "table") then
+  local case_17_ = type(value)
+  if (case_17_ == "table") then
     return valid_rule_list_step(value, 1)
   else
+    local _ = case_17_
     return false
   end
 end
 local function rule_map_error_step(value, prefix, name)
   local next_name, rule = next(value, name)
   if next_name then
-    if valid_rule_list_3f(rule) then
+    local case_19_ = valid_rule_list_3f(rule)
+    if (case_19_ == true) then
       return rule_map_error_step(value, prefix, next_name)
     else
+      local _ = case_19_
       return {message = (prefix .. next_name .. ": invalid indentation rule")}
     end
   else
@@ -110,12 +128,16 @@ local function rule_map_error(value, prefix)
   end
 end
 local function extensions_step(value, index)
-  if (index > #value) then
+  local case_23_ = (index > #value)
+  if (case_23_ == true) then
     return true
   else
-    if ((type(value[index]) == "string") and (string.sub(value[index], 1, 1) == ".")) then
+    local _ = case_23_
+    local case_24_ = ((type(value[index]) == "string") and (string.sub(value[index], 1, 1) == "."))
+    if (case_24_ == true) then
       return extensions_step(value, (index + 1))
     else
+      local _0 = case_24_
       return false
     end
   end
@@ -123,39 +145,43 @@ end
 local function extensions_3f(value)
   return ((type(value) == "table") and (#value > 0) and extensions_step(value, 1))
 end
+local function lint_error_if_present(lint)
+  return (lint and lint_config["lint-error"](lint))
+end
 local function configuration_error_with_lint(failure, lint)
-  if failure then
-    return failure
-  else
-    if lint then
-      return lint_config["lint-error"](lint)
-    else
-      return nil
-    end
-  end
+  return (failure or lint_error_if_present(lint) or nil)
 end
 local function configuration_error(tbl)
   local format_error = (tbl.format and format_config.validate(tbl.format, false, false, false))
   local lint_error = configuration_error_with_lint(format_error, tbl.lint)
-  if lint_error then
-    return lint_error
-  else
-    if tbl.design then
-      return lint_config["design-error"](tbl.design)
-    else
+  if (lint_error == nil) then
+    local case_27_ = tbl.design
+    if (case_27_ == nil) then
       return nil
+    else
+      local _ = case_27_
+      return lint_config["design-error"](tbl.design)
     end
+  else
+    local _ = lint_error
+    return lint_error
+  end
+end
+local function workspace_key_candidate_fallback_3f(candidate, name)
+  if (candidate == nil) then
+    return true
+  else
+    local _ = candidate
+    return (tostring(name) < tostring(candidate))
   end
 end
 local function workspace_key_candidate_3f(allowed, candidate, name)
-  if allowed[name] then
+  local case_31_ = allowed[name]
+  if (case_31_ == true) then
     return false
   else
-    if (candidate == nil) then
-      return true
-    else
-      return (tostring(name) < tostring(candidate))
-    end
+    local _ = case_31_
+    return workspace_key_candidate_fallback_3f(candidate, name)
   end
 end
 local function workspace_key(workspace)
@@ -182,52 +208,41 @@ local function workspace_error_message(message)
   return {message = message}
 end
 local function boolean_3f(value)
-  return ((value == true) or (value == false))
+  if (value == true) then
+    return true
+  elseif (value == false) then
+    return true
+  else
+    local _ = value
+    return false
+  end
 end
 local function invalid_optional_boolean_3f(workspace, key)
   return (workspace and (workspace[key] ~= nil) and not boolean_3f(workspace[key]))
 end
+local function workspace_type_error(workspace, required, table_3f)
+  if (required == true) then
+    return (not table_3f and workspace_error_message("workspace must be a table"))
+  else
+    local _ = required
+    return ((workspace ~= nil) and not table_3f and workspace_error_message("workspace must be a table"))
+  end
+end
+local function workspace_paths_error(workspace, table_3f, required_3f)
+  return (table_3f and required_3f and (workspace.paths == nil) and workspace_error_message("missing workspace.paths"))
+end
+local function workspace_array_error(workspace, key, message)
+  return (workspace and (workspace[key] ~= nil) and not array_of_strings_3f(workspace[key]) and workspace_error_message(message))
+end
+local function workspace_extensions_error(workspace)
+  return (workspace and (workspace.extensions ~= nil) and not extensions_3f(workspace.extensions) and workspace_error_message("workspace.extensions must be a non-empty list of strings starting with \".\""))
+end
+local function workspace_boolean_error(workspace, key)
+  return (invalid_optional_boolean_3f(workspace, key) and workspace_error_message(("workspace." .. tostring(key) .. " must be a boolean")))
+end
 local function validate_workspace_value(workspace, require_workspace_3f, require_paths_3f)
   local table_3f = (type(workspace) == "table")
-  local workspace_required = (require_workspace_3f or (workspace ~= nil))
-  local key_error = (table_3f and workspace_key_error(workspace))
-  if (workspace_required and not table_3f) then
-    return workspace_error_message("workspace must be a table")
-  else
-    if key_error then
-      return key_error
-    else
-      if (table_3f and require_paths_3f and (workspace.paths == nil)) then
-        return workspace_error_message("missing workspace.paths")
-      else
-        if (table_3f and workspace.paths and not array_of_strings_3f(workspace.paths)) then
-          return workspace_error_message("workspace.paths must be an array of strings")
-        else
-          if (table_3f and workspace.exclude and not array_of_strings_3f(workspace.exclude)) then
-            return workspace_error_message("workspace.exclude must be an array of strings")
-          else
-            if (table_3f and workspace.extensions and not extensions_3f(workspace.extensions)) then
-              return workspace_error_message("workspace.extensions must be a non-empty list of strings starting with \".\"")
-            else
-              if invalid_optional_boolean_3f(workspace, "dotfiles") then
-                return workspace_error_message("workspace.dotfiles must be a boolean")
-              else
-                if invalid_optional_boolean_3f(workspace, "symlinks") then
-                  return workspace_error_message("workspace.symlinks must be a boolean")
-                else
-                  if invalid_optional_boolean_3f(workspace, "config") then
-                    return workspace_error_message("workspace.config must be a boolean")
-                  else
-                    return nil
-                  end
-                end
-              end
-            end
-          end
-        end
-      end
-    end
-  end
+  return (workspace_type_error(workspace, require_workspace_3f, table_3f) or (workspace_key_error(workspace) or (workspace_paths_error(workspace, table_3f, require_paths_3f) or (workspace_array_error(workspace, "paths", "workspace.paths must be an array of strings") or (workspace_array_error(workspace, "exclude", "workspace.exclude must be an array of strings") or (workspace_extensions_error(workspace) or (workspace_boolean_error(workspace, "dotfiles") or (workspace_boolean_error(workspace, "symlinks") or workspace_boolean_error(workspace, "config")))))))))
 end
 local function workspace_error(tbl)
   return validate_workspace_value(tbl.workspace, false, false)
@@ -235,7 +250,7 @@ end
 local validate_workspace
 do
   local function validate_workspace0(workspace, require_paths_3f)
-    return validate_workspace_value(workspace, true, require_paths_3f)
+    return (validate_workspace_value(workspace, true, require_paths_3f) or nil)
   end
   _2amodule_2a["validate-workspace"] = validate_workspace0
   validate_workspace = _2amodule_2a["validate-workspace"]
@@ -287,71 +302,59 @@ local function validate_format_fragment(tbl)
   local failure = format_config["validate-fragment"](tbl)
   return validation_result(tbl, failure)
 end
+local function canonical_config_3f(tbl)
+  return ((rawget(tbl, "workspace") ~= nil) or ((rawget(tbl, "format") ~= nil) or ((rawget(tbl, "lint") ~= nil) or (rawget(tbl, "design") ~= nil))))
+end
 local validate
 do
   local function validate0(tbl)
-    if (type(tbl) ~= "table") then
-      return nil, {message = "configuration must be a table"}
-    else
-      if ((rawget(tbl, "workspace") ~= nil) or (rawget(tbl, "format") ~= nil) or (rawget(tbl, "lint") ~= nil) or (rawget(tbl, "design") ~= nil)) then
+    local case_41_ = type(tbl)
+    if (case_41_ == "table") then
+      local case_42_ = canonical_config_3f(tbl)
+      if (case_42_ == true) then
         return validate_canonical_table(tbl)
       else
+        local _ = case_42_
         return validate_format_fragment(tbl)
       end
+    else
+      local _ = case_41_
+      return nil, {message = "configuration must be a table"}
     end
   end
   _2amodule_2a["validate"] = validate0
   validate = _2amodule_2a.validate
 end
 local function append_canonical_exclusion(result, rule, index, exclusion)
-  table.insert(result, core.merge(exclusion, {rule = rule, instance = index}))
-  return result
+  return core.assoc(result, (#result + 1), core.merge(exclusion, {rule = rule, instance = index}))
+end
+local function append_canonical_instance_exclusions_step(result, rule, index, exclusions, exclusion_index)
+  local exclusion = exclusions[exclusion_index]
+  if (exclusion == nil) then
+    return result
+  else
+    return append_canonical_instance_exclusions_step(append_canonical_exclusion(result, rule, index, exclusion), rule, index, exclusions, (exclusion_index + 1))
+  end
 end
 local function append_canonical_instance_exclusions(result, rule, index, instance)
-  do
-    local tbl_26_ = {}
-    local i_27_ = 0
-    for _, exclusion in ipairs((instance.exclusions or {})) do
-      local val_28_ = append_canonical_exclusion(result, rule, index, exclusion)
-      if (nil ~= val_28_) then
-        i_27_ = (i_27_ + 1)
-        tbl_26_[i_27_] = val_28_
-      else
-      end
-    end
+  return append_canonical_instance_exclusions_step(result, rule, index, (instance.exclusions or {}), 1)
+end
+local function append_canonical_rule_exclusions_step(result, rule, instances, instance_index)
+  local instance = instances[instance_index]
+  if (instance == nil) then
+    return result
+  else
+    return append_canonical_rule_exclusions_step(append_canonical_instance_exclusions(result, rule, instance_index, instance), rule, instances, (instance_index + 1))
   end
-  return result
 end
 local function append_canonical_rule_exclusions(result, rule, instances)
-  do
-    local tbl_26_ = {}
-    local i_27_ = 0
-    for index, instance in ipairs((instances or {})) do
-      local val_28_ = append_canonical_instance_exclusions(result, rule, index, instance)
-      if (nil ~= val_28_) then
-        i_27_ = (i_27_ + 1)
-        tbl_26_[i_27_] = val_28_
-      else
-      end
-    end
-  end
-  return result
+  return append_canonical_rule_exclusions_step(result, rule, (instances or {}), 1)
+end
+local function append_canonical_rule_exclusions_pair(result, pair)
+  return append_canonical_rule_exclusions(result, pair[1], pair[2])
 end
 local function canonical_exclusions(rules)
-  local result = {}
-  do
-    local tbl_26_ = {}
-    local i_27_ = 0
-    for rule, instances in pairs(rules) do
-      local val_28_ = append_canonical_rule_exclusions(result, rule, instances)
-      if (nil ~= val_28_) then
-        i_27_ = (i_27_ + 1)
-        tbl_26_[i_27_] = val_28_
-      else
-      end
-    end
-  end
-  return result
+  return core.reduce(append_canonical_rule_exclusions_pair, {}, core["kv-pairs"](rules))
 end
 local function normalize_lint_rules(rules)
   local normalized
@@ -412,10 +415,10 @@ do
 end
 local function parse_loaded_text(text)
   local ok, parsed_or_error
-  local function _47_()
+  local function _51_()
     return parse_string(text)
   end
-  ok, parsed_or_error = pcall(_47_)
+  ok, parsed_or_error = pcall(_51_)
   if not ok then
     return nil, parsed_or_error
   else

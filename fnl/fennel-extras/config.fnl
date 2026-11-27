@@ -16,60 +16,41 @@
 
 (defn- array-of-strings-step
   [value index]
-  (cond
-    (= (. value index) nil)
-    true
-
-    (= (type (. value index)) :string)
-    (array-of-strings-step value (+ index 1))
-
-    :else
-    false))
+  (case (. value index)
+    nil true
+    _   (case (type (. value index))
+          :string (array-of-strings-step value (+ index 1))
+          _       false)))
 
 (defn- array-of-strings?
   [value]
-  (cond
-    (= (type value) :table)
-    (array-of-strings-step value 1)
-
-    :else
-    false))
+  (case (type value)
+    :table (array-of-strings-step value 1)
+    _      false))
 
 (defn- integer?
   [value]
-  (cond
-    (= (type value) :number)
-    (= value (math.floor value))
-
-    :else
-    false))
+  (case (type value)
+    :number (= value (math.floor value))
+    _       false))
 
 (defn- valid-index?
   [index]
-  (cond
-    (= index nil)
-    true
-
-    (integer? index)
-    (>= index 0)
-
-    :else
-    false))
+  (case index
+    nil true
+    _   (case (integer? index)
+          true (>= index 0)
+          _    false)))
 
 (defn- valid-rule-values?
   [rule]
   (let [kind  (. rule 1)
         value (. rule 2)
         index (. rule 3)]
-    (cond
-      (= kind :block)
-      (and (integer? value) (>= value 0) (= index nil))
-
-      (= kind :inner)
-      (and (= value 0) (valid-index? index))
-
-      :else
-      false)))
+    (case kind
+      :block (and (integer? value) (>= value 0) (= index nil))
+      :inner (and (= value 0) (valid-index? index))
+      _      false)))
 
 (defn- valid-rule?
   [rule]
@@ -78,32 +59,25 @@
 
 (defn- valid-rule-list-step
   [value index]
-  (cond
-    (> index (length value))
-    true
-
-    (valid-rule? (. value index))
-    (valid-rule-list-step value (+ index 1))
-
-    :else
-    false))
+  (case (> index (length value))
+    true true
+    _    (case (valid-rule? (. value index))
+           true (valid-rule-list-step value (+ index 1))
+           _    false)))
 
 (defn- valid-rule-list?
   [value]
-  (cond
-    (= (type value) :table)
-    (valid-rule-list-step value 1)
-
-    :else
-    false))
+  (case (type value)
+    :table (valid-rule-list-step value 1)
+    _      false))
 
 (defn- rule-map-error-step
   [value prefix name]
   (let [(next-name rule) (next value name)]
     (when next-name
-      (if (valid-rule-list? rule)
-        (rule-map-error-step value prefix next-name)
-        {:message (.. prefix next-name ": invalid indentation rule")}))))
+      (case (valid-rule-list? rule)
+        true (rule-map-error-step value prefix next-name)
+        _    {:message (.. prefix next-name ": invalid indentation rule")}))))
 
 (defn- rule-map-error
   [value prefix]
@@ -113,16 +87,12 @@
 
 (defn- extensions-step
   [value index]
-  (cond
-    (> index (length value))
-    true
-
-    (and (= (type (. value index)) :string)
-         (= (string.sub (. value index) 1 1) "."))
-    (extensions-step value (+ index 1))
-
-    :else
-    false))
+  (case (> index (length value))
+    true true
+    _    (case (and (= (type (. value index)) :string)
+                    (= (string.sub (. value index) 1 1) "."))
+           true (extensions-step value (+ index 1))
+           _    false)))
 
 (defn- extensions?
   [value]
@@ -130,44 +100,36 @@
        (> (length value) 0)
        (extensions-step value 1)))
 
+(defn- lint-error-if-present
+  [lint]
+  (and lint (lint-config.lint-error lint)))
+
 (defn- configuration-error-with-lint
   [failure lint]
-  (cond
-    failure
-    failure
-
-    lint
-    (lint-config.lint-error lint)
-
-    :else
-    nil))
+  (or failure (lint-error-if-present lint) nil))
 
 (defn- configuration-error
   [tbl]
   (let [format-error (and (. tbl :format)
                           (format-config.validate (. tbl :format) false false false))
         lint-error   (configuration-error-with-lint format-error (. tbl :lint))]
-    (cond
-      lint-error
-      lint-error
+    (case lint-error
+      nil (case (. tbl :design)
+            nil nil
+            _   (lint-config.design-error (. tbl :design)))
+      _   lint-error)))
 
-      (. tbl :design)
-      (lint-config.design-error (. tbl :design))
-
-      :else
-      nil)))
+(defn- workspace-key-candidate-fallback?
+  [candidate name]
+  (case candidate
+    nil true
+    _   (< (tostring name) (tostring candidate))))
 
 (defn- workspace-key-candidate?
   [allowed candidate name]
-  (cond
-    (. allowed name)
-    false
-
-    (= candidate nil)
-    true
-
-    :else
-    (< (tostring name) (tostring candidate))))
+  (case (. allowed name)
+    true false
+    _    (workspace-key-candidate-fallback? candidate name)))
 
 (defn- workspace-key
   [workspace]
@@ -187,47 +149,47 @@
 
 (defn- boolean?
   [value]
-  (or (= value true) (= value false)))
+  (case value
+    true  true
+    false true
+    _     false))
 
 (defn- invalid-optional-boolean?
   [workspace key]
   (and workspace (not= (. workspace key) nil) (not (boolean? (. workspace key)))))
 
+(defn- workspace-type-error
+  [workspace required table?]
+  (case required true (and (not table?) (workspace-error-message "workspace must be a table")) _ (and (not= workspace nil) (not table?) (workspace-error-message "workspace must be a table"))))
+
+(defn- workspace-paths-error
+  [workspace table? required?]
+  (and table? required? (= workspace.paths nil) (workspace-error-message "missing workspace.paths")))
+
+(defn- workspace-array-error
+  [workspace key message]
+  (and workspace (not= (. workspace key) nil) (not (array-of-strings? (. workspace key))) (workspace-error-message message)))
+
+(defn- workspace-extensions-error
+  [workspace]
+  (and workspace (not= workspace.extensions nil) (not (extensions? workspace.extensions)) (workspace-error-message "workspace.extensions must be a non-empty list of strings starting with \".\"")))
+
+(defn- workspace-boolean-error
+  [workspace key]
+  (and (invalid-optional-boolean? workspace key) (workspace-error-message (.. "workspace." (tostring key) " must be a boolean"))))
+
 (defn- validate-workspace-value
   [workspace require-workspace? require-paths?]
-  (let [table?             (= (type workspace) :table)
-        workspace-required (or require-workspace? (not= workspace nil))
-        key-error          (and table? (workspace-key-error workspace))]
-    (cond
-      (and workspace-required (not table?))
-      (workspace-error-message "workspace must be a table")
-
-      key-error
-      key-error
-
-      (and table? require-paths? (= workspace.paths nil))
-      (workspace-error-message "missing workspace.paths")
-
-      (and table? workspace.paths (not (array-of-strings? workspace.paths)))
-      (workspace-error-message "workspace.paths must be an array of strings")
-
-      (and table? workspace.exclude (not (array-of-strings? workspace.exclude)))
-      (workspace-error-message "workspace.exclude must be an array of strings")
-
-      (and table? workspace.extensions (not (extensions? workspace.extensions)))
-      (workspace-error-message "workspace.extensions must be a non-empty list of strings starting with \".\"")
-
-      (invalid-optional-boolean? workspace :dotfiles)
-      (workspace-error-message "workspace.dotfiles must be a boolean")
-
-      (invalid-optional-boolean? workspace :symlinks)
-      (workspace-error-message "workspace.symlinks must be a boolean")
-
-      (invalid-optional-boolean? workspace :config)
-      (workspace-error-message "workspace.config must be a boolean")
-
-      :else
-      nil)))
+  (let [table? (= (type workspace) :table)]
+    (or (workspace-type-error workspace require-workspace? table?)
+        (or (workspace-key-error workspace)
+            (or (workspace-paths-error workspace table? require-paths?)
+                (or (workspace-array-error workspace :paths "workspace.paths must be an array of strings")
+                    (or (workspace-array-error workspace :exclude "workspace.exclude must be an array of strings")
+                        (or (workspace-extensions-error workspace)
+                            (or (workspace-boolean-error workspace :dotfiles)
+                                (or (workspace-boolean-error workspace :symlinks)
+                                    (workspace-boolean-error workspace :config)))))))))))
 
 (defn- workspace-error
   [tbl]
@@ -235,7 +197,7 @@
 
 (defn validate-workspace
   [workspace require-paths?]
-  (validate-workspace-value workspace true require-paths?))
+  (or (validate-workspace-value workspace true require-paths?) nil))
 
 (defn- validation-result
   [tbl failure]
@@ -279,41 +241,58 @@
   (let [failure (format-config.validate-fragment tbl)]
     (validation-result tbl failure)))
 
+(defn- canonical-config?
+  [tbl]
+  (or (not= (rawget tbl :workspace) nil)
+      (or (not= (rawget tbl :format) nil)
+          (or (not= (rawget tbl :lint) nil)
+              (not= (rawget tbl :design) nil)))))
+
 (defn validate
   [tbl]
-  (cond
-    (not= (type tbl) :table)
-    (values nil {:message "configuration must be a table"})
-
-    (or (not= (rawget tbl :workspace) nil) (not= (rawget tbl :format) nil) (not= (rawget tbl :lint) nil) (not= (rawget tbl :design) nil))
-    (validate-canonical-table tbl)
-
-    :else
-    (validate-format-fragment tbl)))
+  (case (type tbl)
+    :table (case (canonical-config? tbl)
+             true (validate-canonical-table tbl)
+             _    (validate-format-fragment tbl))
+    _      (values nil {:message "configuration must be a table"})))
 
 (defn- append-canonical-exclusion
   [result rule index exclusion]
-  (table.insert result (core.merge exclusion {:rule rule :instance index}))
-  result)
+  (core.assoc result (+ (length result) 1) (core.merge exclusion {:rule rule :instance index})))
+
+(defn- append-canonical-instance-exclusions-step
+  [result rule index exclusions exclusion-index]
+  (let [exclusion (. exclusions exclusion-index)]
+    (if (= exclusion nil)
+      result
+      (append-canonical-instance-exclusions-step
+        (append-canonical-exclusion result rule index exclusion)
+        rule index exclusions (+ exclusion-index 1)))))
 
 (defn- append-canonical-instance-exclusions
   [result rule index instance]
-  (icollect [_ exclusion (ipairs (or instance.exclusions []))]
-    (append-canonical-exclusion result rule index exclusion))
-  result)
+  (append-canonical-instance-exclusions-step result rule index (or instance.exclusions []) 1))
+
+(defn- append-canonical-rule-exclusions-step
+  [result rule instances instance-index]
+  (let [instance (. instances instance-index)]
+    (if (= instance nil)
+      result
+      (append-canonical-rule-exclusions-step
+        (append-canonical-instance-exclusions result rule instance-index instance)
+        rule instances (+ instance-index 1)))))
 
 (defn- append-canonical-rule-exclusions
   [result rule instances]
-  (icollect [index instance (ipairs (or instances []))]
-    (append-canonical-instance-exclusions result rule index instance))
-  result)
+  (append-canonical-rule-exclusions-step result rule (or instances []) 1))
+
+(defn- append-canonical-rule-exclusions-pair
+  [result pair]
+  (append-canonical-rule-exclusions result (. pair 1) (. pair 2)))
 
 (defn- canonical-exclusions
   [rules]
-  (let [result []]
-    (icollect [rule instances (pairs rules)]
-      (append-canonical-rule-exclusions result rule instances))
-    result))
+  (core.reduce append-canonical-rule-exclusions-pair [] (core.kv-pairs rules)))
 
 (defn- normalize-lint-rules
   [rules]

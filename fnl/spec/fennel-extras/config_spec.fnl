@@ -730,6 +730,17 @@
                (= nil
                  (. result :error))))))
 
+  (testing "accepts omitted optional workspace arrays and extensions"
+    (each [_ workspace (ipairs [{:paths ["fnl"]}
+                                {:exclude []}
+                                {:extensions [".fnl"]}])]
+      (let [result (workspace-validation workspace false)]
+        (is (and (. result :ok)
+                 (= nil
+                   (. result :value))
+                 (= nil
+                   (. result :error)))))))
+
   (testing "accepts a workspace table with paths when paths are required"
     (let [result (workspace-validation {:paths ["fnl"]} true)]
       (is (and (. result :ok)
@@ -786,7 +797,15 @@
   (testing "rejects a non-boolean config value"
     (let [result (workspace-validation {:config 1} false)]
       (is (= "workspace.config must be a boolean"
-            (workspace-error-message result))))))
+            (workspace-error-message result)))))
+
+  (testing "accepts an explicit false config value"
+    (let [result (workspace-validation {:config false} false)]
+      (is (and (. result :ok)
+               (= nil
+                 (. result :value))
+               (= nil
+                 (. result :error)))))))
 
 (deftest workspace-error-through-config-validate
   (testing "rejects a non-table workspace through canonical validation"
@@ -809,5 +828,11 @@
                                         :format    {:indent-width 2
                                                     :parser       false}
                                         :lint      {:rules {}}})]
+      (is (and (. result :ok)
+               (. result :value))))))
+
+(deftest configuration-error-truthiness
+  (testing "treats false format and lint sections as absent"
+    (let [result (canonical-validation {:format false :lint false})]
       (is (and (. result :ok)
                (. result :value))))))

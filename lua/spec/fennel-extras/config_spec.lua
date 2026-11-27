@@ -945,14 +945,24 @@ local function _128_()
   end
   require("plenary.busted").it("accepts a workspace table without paths when paths are optional", _129_)
   local function _130_()
+    for _, workspace in ipairs({{paths = {"fnl"}}, {exclude = {}}, {extensions = {".fnl"}}}) do
+      local result = workspace_validation(workspace, false)
+      local assert_28_auto = require("luassert")
+      local value_29_auto = (result.ok and (nil == result.value) and (nil == result.error))
+      assert_28_auto.is_truthy(value_29_auto, "(and (. result \"ok\") (= nil (. result \"value\")) (= nil (. result \"error\")))")
+    end
+    return nil
+  end
+  require("plenary.busted").it("accepts omitted optional workspace arrays and extensions", _130_)
+  local function _131_()
     local result = workspace_validation({paths = {"fnl"}}, true)
     local assert_28_auto = require("luassert")
     local value_29_auto = (result.ok and (nil == result.value) and (nil == result.error))
     assert_28_auto.is_truthy(value_29_auto, "(and (. result \"ok\") (= nil (. result \"value\")) (= nil (. result \"error\")))")
     return true
   end
-  require("plenary.busted").it("accepts a workspace table with paths when paths are required", _130_)
-  local function _131_()
+  require("plenary.busted").it("accepts a workspace table with paths when paths are required", _131_)
+  local function _132_()
     local result = workspace_validation({}, true)
     local assert_5_auto = require("luassert")
     local expected_6_auto = "missing workspace.paths"
@@ -960,8 +970,8 @@ local function _128_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("requires paths when requested", _131_)
-  local function _132_()
+  require("plenary.busted").it("requires paths when requested", _132_)
+  local function _133_()
     local result = workspace_validation("fnl", false)
     local assert_5_auto = require("luassert")
     local expected_6_auto = "workspace must be a table"
@@ -969,8 +979,8 @@ local function _128_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("rejects a non-table workspace", _132_)
-  local function _133_()
+  require("plenary.busted").it("rejects a non-table workspace", _133_)
+  local function _134_()
     local result = workspace_validation({colour = 1}, false)
     local assert_5_auto = require("luassert")
     local expected_6_auto = "unknown workspace key: colour"
@@ -978,8 +988,8 @@ local function _128_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("rejects an unknown workspace key", _133_)
-  local function _134_()
+  require("plenary.busted").it("rejects an unknown workspace key", _134_)
+  local function _135_()
     local result = workspace_validation({paths = {"fnl", 1}}, false)
     local assert_5_auto = require("luassert")
     local expected_6_auto = "workspace.paths must be an array of strings"
@@ -987,8 +997,8 @@ local function _128_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("rejects paths that are not an array of strings", _134_)
-  local function _135_()
+  require("plenary.busted").it("rejects paths that are not an array of strings", _135_)
+  local function _136_()
     local result = workspace_validation({exclude = "generated"}, false)
     local assert_5_auto = require("luassert")
     local expected_6_auto = "workspace.exclude must be an array of strings"
@@ -996,8 +1006,8 @@ local function _128_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("rejects exclude values that are not an array of strings", _135_)
-  local function _136_()
+  require("plenary.busted").it("rejects exclude values that are not an array of strings", _136_)
+  local function _137_()
     local result = workspace_validation({extensions = {}}, false)
     local assert_5_auto = require("luassert")
     local expected_6_auto = "workspace.extensions must be a non-empty list of strings starting with \".\""
@@ -1005,8 +1015,8 @@ local function _128_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("rejects an empty extensions list", _136_)
-  local function _137_()
+  require("plenary.busted").it("rejects an empty extensions list", _137_)
+  local function _138_()
     local result = workspace_validation({extensions = {"fnl"}}, false)
     local assert_5_auto = require("luassert")
     local expected_6_auto = "workspace.extensions must be a non-empty list of strings starting with \".\""
@@ -1014,8 +1024,8 @@ local function _128_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("rejects extensions without a leading dot", _137_)
-  local function _138_()
+  require("plenary.busted").it("rejects extensions without a leading dot", _138_)
+  local function _139_()
     local result = workspace_validation({dotfiles = 1}, false)
     local assert_5_auto = require("luassert")
     local expected_6_auto = "workspace.dotfiles must be a boolean"
@@ -1023,8 +1033,8 @@ local function _128_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("rejects a non-boolean dotfiles value", _138_)
-  local function _139_()
+  require("plenary.busted").it("rejects a non-boolean dotfiles value", _139_)
+  local function _140_()
     local result = workspace_validation({symlinks = 1}, false)
     local assert_5_auto = require("luassert")
     local expected_6_auto = "workspace.symlinks must be a boolean"
@@ -1032,8 +1042,8 @@ local function _128_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("rejects a non-boolean symlinks value", _139_)
-  local function _140_()
+  require("plenary.busted").it("rejects a non-boolean symlinks value", _140_)
+  local function _141_()
     local result = workspace_validation({config = 1}, false)
     local assert_5_auto = require("luassert")
     local expected_6_auto = "workspace.config must be a boolean"
@@ -1041,11 +1051,19 @@ local function _128_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  return require("plenary.busted").it("rejects a non-boolean config value", _140_)
+  require("plenary.busted").it("rejects a non-boolean config value", _141_)
+  local function _142_()
+    local result = workspace_validation({config = false}, false)
+    local assert_28_auto = require("luassert")
+    local value_29_auto = (result.ok and (nil == result.value) and (nil == result.error))
+    assert_28_auto.is_truthy(value_29_auto, "(and (. result \"ok\") (= nil (. result \"value\")) (= nil (. result \"error\")))")
+    return true
+  end
+  return require("plenary.busted").it("accepts an explicit false config value", _142_)
 end
 require("plenary.busted").describe("validate-workspace-public-api", _128_)
-local function _141_()
-  local function _142_()
+local function _143_()
+  local function _144_()
     local result = canonical_validation({workspace = "fnl"})
     local assert_5_auto = require("luassert")
     local expected_6_auto = "workspace must be a table"
@@ -1053,8 +1071,8 @@ local function _141_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("rejects a non-table workspace through canonical validation", _142_)
-  local function _143_()
+  require("plenary.busted").it("rejects a non-table workspace through canonical validation", _144_)
+  local function _145_()
     local result = canonical_validation({workspace = {colour = 1}})
     local assert_5_auto = require("luassert")
     local expected_6_auto = "unknown workspace key: colour"
@@ -1062,14 +1080,25 @@ local function _141_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("rejects an unknown workspace key through canonical validation", _143_)
-  local function _144_()
+  require("plenary.busted").it("rejects an unknown workspace key through canonical validation", _145_)
+  local function _146_()
     local result = canonical_validation({workspace = {paths = {"fnl"}, exclude = {}, extensions = {".fnl"}, config = true, dotfiles = false, symlinks = false}, format = {["indent-width"] = 2, parser = false}, lint = {rules = {}}})
     local assert_28_auto = require("luassert")
     local value_29_auto = (result.ok and result.value)
     assert_28_auto.is_truthy(value_29_auto, "(and (. result \"ok\") (. result \"value\"))")
     return true
   end
-  return require("plenary.busted").it("accepts a canonical workspace with boolean scan settings", _144_)
+  return require("plenary.busted").it("accepts a canonical workspace with boolean scan settings", _146_)
 end
-return require("plenary.busted").describe("workspace-error-through-config-validate", _141_)
+require("plenary.busted").describe("workspace-error-through-config-validate", _143_)
+local function _147_()
+  local function _148_()
+    local result = canonical_validation({format = false, lint = false})
+    local assert_28_auto = require("luassert")
+    local value_29_auto = (result.ok and result.value)
+    assert_28_auto.is_truthy(value_29_auto, "(and (. result \"ok\") (. result \"value\"))")
+    return true
+  end
+  return require("plenary.busted").it("treats false format and lint sections as absent", _148_)
+end
+return require("plenary.busted").describe("configuration-error-truthiness", _147_)
