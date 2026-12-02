@@ -26,7 +26,7 @@
   [paths path]
   (let [result []]
     (each [_ value (ipairs paths)]
-          (table.insert result value))
+      (table.insert result value))
     (table.insert result path)
     result))
 
@@ -150,14 +150,14 @@
   (if state.mode
     (values nil "unknown or duplicate mode flag")
     (values {:args state.args :index (+ state.index 1) :mode (parse-format-mode-value (. state.args state.index)) :parser state.parser :paths state.paths}
-            nil)))
+      nil)))
 
 (defn- parse-format-parser
   [state]
   (if (>= state.index (length state.args))
     (values nil "missing argument for --parser")
     (values {:args state.args :index (+ state.index 2) :mode state.mode :parser (. state.args (+ state.index 1)) :paths state.paths}
-            nil)))
+      nil)))
 
 (defn- parse-format-path
   [state]
@@ -165,7 +165,7 @@
     (if (= (string.sub arg 1 2) "--")
       (values nil (.. "unknown flag: " arg))
       (values {:args state.args :index (+ state.index 1) :mode state.mode :parser state.parser :paths (append-path state.paths arg)}
-              nil))))
+        nil))))
 
 (defn- parse-format-arg
   [state]

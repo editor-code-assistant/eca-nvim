@@ -76,14 +76,20 @@
                                          :forms ["cond"]}
                            :options     {:children  ["else"]
                                          :min-count 1
-                                         :direct     true}
+                                         :direct    true}
                            :exclusions  []}
-                          ;; three predicate/body clauses, two children each
                           {:severity    :info
-                           :description "prefer if over cond with fewer than three predicate/body clauses."
+                           :description "prefer `if` over `cond` with fewer than three predicate/body clauses."
                            :applies-to  {:files ["^fennel-extras/"]
                                          :forms ["cond"]}
-                           :options     {:min-count 6
+                           :options     {:min-count 6 ;; three predicate/body clauses
+                                         :direct    true}
+                           :exclusions  []}
+                          {:severity    :info
+                           :description "prefer `if` over `case` with fewer than three predicate/body clauses."
+                           :applies-to  {:files ["^fennel-extras/"]
+                                         :forms ["case"]}
+                           :options     {:min-count 7 ;; one initial parameter and three predicate/body clauses
                                          :direct    true}
                            :exclusions  []}]
           :module-import [{:severity    :error
@@ -112,9 +118,16 @@
                            :options     {:allowed-chains []}
                            :exclusions  []}
                           {:severity    :error
+                           :description "keep `and` operands simple; extract conditional logic into private functions."
+                           :applies-to  {:files ["^fennel-extras/"]
+                                         :forms ["and" "or" "when" "when-let" "if" "if-let" "cond" "case"]}
+                           :options     {:forbidden-chains [["and" :form]
+                                                            ["and" :forms-between :form]]}
+                           :exclusions  []}
+                          {:severity    :error
                            :description "keep `or` operands simple; prefer `cond` or extract conditional logic into private functions."
                            :applies-to  {:files ["^fennel-extras/"]
-                                         :forms ["and" "when" "when-let" "if" "if-let" "cond" "case"]}
+                                         :forms ["or" "and" "when" "when-let" "if" "if-let" "cond" "case"]}
                            :options     {:forbidden-chains [["or" :form]
                                                             ["or" :forms-between :form]]}
                            :exclusions  []}
@@ -154,31 +167,31 @@
                                                           [:root :form "import"]]}
                            :exclusions  []}
                           {:severity    :info
-                           :description "prefer core.assoc, core.assoc-in, or core.merge over tset for immutable data updates"
+                           :description "prefer `core.assoc`, `core.assoc-in`, or `core.merge` over `tset` for immutable data updates"
                            :applies-to  {:files ["^fennel-extras/"]
                                          :forms ["tset"]}
                            :options     {:forbidden-chains [[:form]]}
                            :exclusions  []}
                           {:severity    :info
-                           :description "prefer core.map, core.mapcat, or core.reduce over each for collection transformations"
+                           :description "prefer `core.map`, `core.mapcat`, or `core.reduce` over `each` for collection transformations"
                            :applies-to  {:files ["^fennel-extras/"]
                                          :forms ["each"]}
                            :options     {:forbidden-chains [[:form]]}
                            :exclusions  []}
                           {:severity    :info
-                           :description "prefer core.map, core.mapcat, or core.reduce over icollect for collection transformations"
+                           :description "prefer `core.map`, `core.mapcat`, or `core.reduce` over `icollect` for collection transformations"
                            :applies-to  {:files ["^fennel-extras/"]
                                          :forms ["icollect"]}
                            :options     {:forbidden-chains [[:form]]}
                            :exclusions  []}
                           {:severity    :info
-                           :description "prefer core.assoc, core.assoc-in, or core.merge over table.insert for immutable data updates"
+                           :description "prefer `core.assoc`, `core.assoc-in`, or `core.merge` over `table.insert` for immutable data updates"
                            :applies-to  {:files ["^fennel-extras/"]
                                          :forms ["table.insert"]}
                            :options     {:forbidden-chains [[:form]]}
                            :exclusions  []}
                           {:severity    :info
-                           :description "prefer core.map, core.mapcat, or core.reduce over ipairs for collection transformations"
+                           :description "prefer `core.map`, `core.mapcat`, or `core.reduce` over `ipairs` for collection transformations"
                            :applies-to  {:files ["^fennel-extras/"]
                                          :forms ["ipairs"]}
                            :options     {:forbidden-chains [[:form]]}

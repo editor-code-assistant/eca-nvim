@@ -4,8 +4,8 @@
 (deftest render
   (testing "renders a named icon"
     (is (= {:text "✅" :hl-group :Normal}
-           (icon.render {:name :success}))))
+          (icon.render {:name :success}))))
 
   (testing "direct text overrides the named icon"
     (is (= "custom"
-           (. (icon.render {:name :success :text "custom"}) :text)))))
+          (. (icon.render {:name :success :text "custom"}) :text)))))

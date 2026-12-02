@@ -26,20 +26,20 @@
         fnl-files  (vim.fn.globpath "fnl" "**/*.fnl" false true)
         fnlm-files (vim.fn.globpath "fnl" "**/*.fnlm" false true)]
     (each [_ path (ipairs fnl-files)]
-          (table.insert paths path))
+      (table.insert paths path))
     (each [_ path (ipairs fnlm-files)]
-          (table.insert paths path))
+      (table.insert paths path))
     paths))
 
 (defn- token-text
   [tokens]
   (table.concat (icollect [_ token (ipairs tokens)]
-                          (. token :text))))
+                  (. token :text))))
 
 (defn- token-kinds
   [tokens]
   (icollect [_ token (ipairs tokens)]
-            (. token :kind)))
+    (. token :kind)))
 
 (defn- round-trip-scenario
   []
@@ -47,24 +47,24 @@
         failures []]
     (if (. reader :error)
       (each [_ path (ipairs (file-paths))]
-            (table.insert failures path))
+        (table.insert failures path))
       (each [_ path (ipairs (file-paths))]
-            (let [source (read-source path)]
-              (if (. source :error)
-                (table.insert failures (.. "read failed: " path))
-                (let [(ok parsed)       (pcall (fn [] (reader.parse source)))
+        (let [source (read-source path)]
+          (if (. source :error)
+            (table.insert failures (.. "read failed: " path))
+            (let [(ok parsed)       (pcall (fn [] (reader.parse source)))
 
-                      (token-ok tokens) (pcall (fn [] (reader.tokenize source)))]
+                  (token-ok tokens) (pcall (fn [] (reader.tokenize source)))]
 
-                  (when (or (not ok)
-                            (not token-ok)
-                            (= nil
-                               parsed)
-                            (= nil
-                               tokens)
-                            (not= source (reader.to-string parsed))
-                            (not= source (token-text tokens)))
-                        (table.insert failures path)))))))
+              (when (or (not ok)
+                        (not token-ok)
+                        (= nil
+                          parsed)
+                        (= nil
+                          tokens)
+                        (not= source (reader.to-string parsed))
+                        (not= source (token-text tokens)))
+                (table.insert failures path)))))))
     failures))
 
 (defn- tokenize-scenario
@@ -126,7 +126,7 @@
           {:value? true :has-message false}
           {:value?      (not= nil result)
            :has-message (and err (= :string
-                                    (type (. err :message))))
+                                   (type (. err :message))))
            :line        (and err (. err :line))
            :col         (and err (. err :col))})))))
 
@@ -146,29 +146,29 @@
 (deftest round-trip
   (testing "all Fennel sources round-trip through parsing and tokenization"
     (is (= []
-           (round-trip-scenario)))))
+          (round-trip-scenario)))))
 
 (deftest structure
   (testing "a string containing delimiters, semicolon, and an escaped quote is one string token"
     (is (= [:string]
-           (kinds-for "\"a) ; \\\" b\""))))
+          (kinds-for "\"a) ; \\\" b\""))))
 
   (testing "a multi-line string is one string token"
     (is (= [:string]
-           (kinds-for "\"line one
+          (kinds-for "\"line one
 line two\""))))
 
   (testing "a parenthesis in a comment does not open a list"
     (is (= [:comment :newline :open :symbol :close]
-           (kinds-for ";; comment (\n(a)"))))
+          (kinds-for ";; comment (\n(a)"))))
 
   (testing "hash prefix is followed by a list"
     (is (= [:prefix :open :symbol :whitespace :symbol :whitespace :symbol :close]
-           (kinds-for "#(+ $1 $2)"))))
+          (kinds-for "#(+ $1 $2)"))))
 
   (testing "quote and unquote prefixes are preserved"
     (is (= [:prefix :open :symbol :whitespace :prefix :symbol :close]
-           (kinds-for "`(foo ,bar)"))))
+          (kinds-for "`(foo ,bar)"))))
 
   (testing "keywords, punctuation symbols, and numbers have their respective kinds"
     (is (= [:symbol
@@ -188,49 +188,49 @@ line two\""))))
             :number
             :whitespace
             :number]
-           (kinds-for ":kw a.b:c ?. & ... 0x1F 1e3 1_000 -2.5"))))
+          (kinds-for ":kw a.b:c ?. & ... 0x1F 1e3 1_000 -2.5"))))
 
   (testing "a comment before a close delimiter is a child of that list"
     (is (= :comment
-           (comment-child-kind))))
+          (comment-child-kind))))
 
   (testing "a leading shebang line is one comment token"
     (is (= [:comment :newline :symbol]
-           (kinds-for "#!/usr/bin/env fennel\nfoo"))))
+          (kinds-for "#!/usr/bin/env fennel\nfoo"))))
 
   (testing "nested delimiters produce list, sequence, and table nodes"
     (is (= [:list :sequence :table]
-           (nested-kinds)))))
+          (nested-kinds)))))
 
 (deftest fail-closed
   (testing "an extra close delimiter returns an error at line 2 column 5"
     (is (= {:value? false :has-message true :line 2 :col 5}
-           (fail-closed-summary "(ok)\n    )" true))))
+          (fail-closed-summary "(ok)\n    )" true))))
 
   (testing "a missing close delimiter returns an error"
     (is (= {:value? false :has-message true}
-           (fail-closed-summary "(missing"))))
+          (fail-closed-summary "(missing"))))
 
   (testing "an unterminated string returns an error"
     (is (= {:value? false :has-message true}
-           (fail-closed-summary "\"unterminated"))))
+          (fail-closed-summary "\"unterminated"))))
 
   (testing "at-sign reader syntax returns an error"
     (is (= {:value? false :has-message true}
-           (fail-closed-summary "@foo"))))
+          (fail-closed-summary "@foo"))))
 
   (testing "comma-at reader syntax returns an error"
     (is (= {:value? false :has-message true}
-           (fail-closed-summary ",@foo"))))
+          (fail-closed-summary ",@foo"))))
 
   (testing "a tab outside strings and comments returns an error"
     (is (= {:value? false :has-message true}
-           (fail-closed-summary "foo\tbar"))))
+          (fail-closed-summary "foo\tbar"))))
 
   (testing "carriage-return line endings return an error"
     (is (= {:value? false :has-message true}
-           (fail-closed-summary "foo\r\nbar"))))
+          (fail-closed-summary "foo\r\nbar"))))
 
   (testing "an escaped carriage return inside a string returns an error"
     (is (= {:value? false :has-message true}
-           (fail-closed-summary "\"\\\r\"")))))
+          (fail-closed-summary "\"\\\r\"")))))

@@ -27,33 +27,33 @@
   [result]
   (let [error (. result :error)]
     (if (= :table
-           (type error))
+          (type error))
       (. error :message)
       error)))
 
 (defn- legacy-config
   [key]
   (let [value  (if (= key
-                      :extensions)
+                     :extensions)
                  [".fnl"]
                  (and (not (or (= key
-                                  :dotfiles)
+                                 :dotfiles)
                                (= key
-                                  :symlinks)))
+                                 :symlinks)))
                       ["fnl"]))
         result {}]
     (tset result key value)
     result))
 
 (local workspace-config
-       {:workspace {:paths      ["fnl"]
-                    :exclude    ["fnl/generated"]
-                    :extensions [".fnl" ".fnlm"]
-                    :dotfiles   false
-                    :symlinks   false}
-        :format    {:indent-width 2
-                    :parser       false}
-        :lint      {:rules {}}})
+  {:workspace {:paths      ["fnl"]
+               :exclude    ["fnl/generated"]
+               :extensions [".fnl" ".fnlm"]
+               :dotfiles   false
+               :symlinks   false}
+   :format    {:indent-width 2
+               :parser       false}
+   :lint      {:rules {}}})
 
 (deftest workspace-root-contract
   (testing "root configuration is grouped under workspace, format, and lint"
@@ -69,35 +69,35 @@
                (vim.deep_equal ["fnl/generated"] (. value :workspace :exclude))
                (vim.deep_equal [".fnl" ".fnlm"] (. value :workspace :extensions))
                (= false
-                  (. value :workspace :dotfiles))
+                 (. value :workspace :dotfiles))
                (= false
-                  (. value :workspace :symlinks))))))
+                 (. value :workspace :symlinks))))))
 
   (testing "workspace config inclusion accepts a boolean"
     (let [result (validation {:workspace {:config true}})]
       (is (and (. result :ok)
                (= true
-                  (. result :value :workspace :config))))))
+                 (. result :value :workspace :config))))))
 
   (testing "workspace config inclusion rejects non-booleans"
     (let [result (validation {:workspace {:config 1}})]
       (is (and (not (. result :ok))
                (= "workspace.config must be a boolean"
-                  (error-message result))))))
+                 (error-message result))))))
 
   (testing "old root-level path and scan settings are rejected"
     (each [_ key (ipairs [:paths :exclude :dotfiles :symlinks])]
-          (let [result (validation (legacy-config key))]
-            (is (and (not (. result :ok))
-                     (= (.. "unknown configuration key: " key)
-                        (error-message result)))))))
+      (let [result (validation (legacy-config key))]
+        (is (and (not (. result :ok))
+                 (= (.. "unknown configuration key: " key)
+                   (error-message result)))))))
 
   (testing "root-level scan aliases are rejected"
     (each [_ key (ipairs [:skip-dotfiles :follow-symlinks])]
-          (let [result (validation (legacy-config key))]
-            (is (and (not (. result :ok))
-                     (= (.. "unknown configuration key: " key)
-                        (error-message result)))))))
+      (let [result (validation (legacy-config key))]
+        (is (and (not (. result :ok))
+                 (= (.. "unknown configuration key: " key)
+                   (error-message result)))))))
 
   (testing "root-level extensions remain accepted for format compatibility"
     (let [result (validation (legacy-config :extensions))]
@@ -116,7 +116,7 @@
           result (run-cli root ["lint" "--all"])]
       (vim.fn.delete root "rf")
       (is (= 0
-             (. result :code))))))
+            (. result :code))))))
 
 (deftest workspace-public-contract-rejections
   (testing "contexts is not a public applies-to selector"
@@ -128,10 +128,10 @@
           result (validation value)]
       (is (and (not (. result :ok))
                (= "unknown applies-to key: contexts"
-                  (error-message result))))))
+                 (error-message result))))))
 
   (testing "spec-files is not a public lint setting"
     (let [result (validation {:lint {:spec-files ["^spec/"] :rules {}}})]
       (is (and (not (. result :ok))
                (= "unknown lint key: spec-files"
-                  (error-message result)))))))
+                 (error-message result)))))))

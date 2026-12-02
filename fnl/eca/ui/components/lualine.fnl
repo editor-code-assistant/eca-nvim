@@ -12,7 +12,7 @@
   []
   (let [(ok lualine) (pcall require :lualine)]
     (when ok
-          lualine)))
+      lualine)))
 
 (defn- text
   [item]
@@ -31,7 +31,7 @@
 (defn- build-sections
   [items]
   (core.reduce add-item {:lualine_a [(text (core.first items))]}
-               (core.map-indexed core.identity (core.rest items))))
+    (core.map-indexed core.identity (core.rest items))))
 
 (defn- eca-extension
   [items]

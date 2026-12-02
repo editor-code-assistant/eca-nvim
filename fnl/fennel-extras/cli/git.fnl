@@ -41,14 +41,14 @@
   [start]
   (let [(output status) (git-call start ["rev-parse" "--show-toplevel"])]
     (when (= status 0)
-          (trim-newlines output))))
+      (trim-newlines output))))
 
 (defn- git-plan-change-success
   [ctx status-text untracked-text]
   (let [records   (lint-selection.parse-name-status status-text)
         untracked (lint-selection.parse-untracked untracked-text)]
     (values {:root ctx.root :records records :untracked untracked :plan (lint-selection.plan records untracked)}
-            nil)))
+      nil)))
 
 (defn- git-plan-change-data
   [ctx status]
@@ -104,7 +104,7 @@
 (defn- changed-file-result
   [file patch status]
   (when (= status 0)
-        {:path file.path :source file.source :selection (lint-selection.parse-hunks patch)}))
+    {:path file.path :source file.source :selection (lint-selection.parse-hunks patch)}))
 
 (defn- changed-file-hunks
   [root base file]
@@ -171,6 +171,6 @@
   [parsed sources git-info]
   (if parsed.changed
     (values (changed-files-step {:root git-info.root :base (or parsed.base "HEAD") :files sources :plan git-info.plan}
-                                {:index 1 :result []})
-            (scope-paths git-info.plan))
+              {:index 1 :result []})
+      (scope-paths git-info.plan))
     (values sources (when (> (length parsed.paths) 0) parsed.paths))))

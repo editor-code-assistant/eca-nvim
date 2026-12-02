@@ -29,7 +29,7 @@
 (defn- status-old-path
   [rename first-path]
   (when rename
-        first-path))
+    first-path))
 
 (defn- status-offset
   [separated?]
@@ -111,7 +111,7 @@
 (defn parse-hunks
   [text]
   (icollect [_ line (ipairs (split-lines text))]
-            (hunk-line line)))
+    (hunk-line line)))
 
 (defn- overlaps-step
   [form intervals index recurse]
@@ -201,24 +201,24 @@
 (defn- add-records
   [initial records]
   (accumulate [state initial _ record (ipairs records)]
-              (add-record state record)))
+    (add-record state record)))
 
 (defn- add-old-paths
   [initial records]
   (accumulate [state initial _ record (ipairs records)]
-              (add-old-path state record)))
+    (add-old-path state record)))
 
 (defn- add-untracked-paths
   [initial untracked]
   (accumulate [state initial _ path (ipairs untracked)]
-              (add-untracked-path state path)))
+    (add-untracked-path state path)))
 
 (defn- plan-state
   [records untracked]
   (add-old-paths (add-records (add-untracked-paths {:whole-set {} :hunks-set {} :deleted-set {} :whole [] :hunks [] :deleted []}
-                                                   untracked)
-                              records)
-                 records))
+                                untracked)
+                   records)
+    records))
 
 (defn- plan-result
   [final-state]

@@ -297,6 +297,7 @@
                                  :exclusions []}]}]
       (is (= []
             (identities (findings-for "(target (item) (item))" "fnl/app.fnl" policy))))))
+
   (testing "accepts named maximum-only bound"
     (let [policy {:child-count [{:severity   "warning"
                                  :applies-to {:forms ["target"]}

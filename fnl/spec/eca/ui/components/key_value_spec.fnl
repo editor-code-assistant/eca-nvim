@@ -6,4 +6,4 @@
     (is (= {:line       "model:Claude"
             :highlights [{:hl-group :EcaHeaderKey :col-start 0 :col-end 5}
                          {:hl-group :EcaHeaderValue :col-start 6 :col-end 12}]}
-           (key-value.render {:title "model" :value "Claude"})))))
+          (key-value.render {:title "model" :value "Claude"})))))

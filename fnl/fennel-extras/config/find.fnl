@@ -19,8 +19,8 @@
     (if uv
       (not= nil (uv.fs_stat path))
       (do (local file (io.open path :r))
-          (or (and file (close-file file))
-              false)))))
+        (or (and file (close-file file))
+            false)))))
 
 (defn- git-marker?
   [dir]
@@ -34,18 +34,18 @@
                   dir)
         parent  (string.match trimmed "^(.*)/[^/]+$")]
     (when parent
-          (if (= parent "")
-            "/"
-            parent))))
+      (if (= parent "")
+        "/"
+        parent))))
 
 (defn- find-in
   [dir]
   (let [candidate (join-path dir ".fnl-extras.fnl")]
     (or (and (exists? candidate) candidate)
         (when (not (git-marker? dir))
-              (do (local parent (parent-dir dir))
-                  (when parent
-                        (find-in parent)))))))
+          (do (local parent (parent-dir dir))
+            (when parent
+              (find-in parent)))))))
 
 (defn find
   [start-dir]

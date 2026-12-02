@@ -10,8 +10,8 @@
       (widget.expand)
       (widget.update-label "More")
       (is (= {:expanded? true :label "More"}
-             {:expanded? (. (widget.get-state) :expanded?)
-              :label     (. (widget.get-state) :label)})))))
+            {:expanded? (. (widget.get-state) :expanded?)
+             :label     (. (widget.get-state) :label)})))))
 
 (deftest render
   (testing "writes the expanded label and content with a label extmark"
@@ -21,10 +21,10 @@
                                                    4)
                   :set-lines        (fn [_ start end lines]
                                       (table.insert (. calls :lines)
-                                                    [start end lines]))
+                                        [start end lines]))
                   :add-extmark      (fn [_ ns line col opts]
                                       (table.insert (. calls :extmarks)
-                                                    [ns line col opts]))}
+                                        [ns line col opts]))}
           widget (expandable.create canvas {:id      :x
                                             :label   "Details"
                                             :content ["one" "two"]})]
@@ -34,7 +34,7 @@
               :extmarks   [[4 5 0 {:end_col  11
                                    :hl_group :EcaExpandableLabel}]]
               :line-count 3}
-             {:namespace  (. calls :namespace)
-              :lines      (. calls :lines)
-              :extmarks   (. calls :extmarks)
-              :line-count (widget.render 5)})))))
+            {:namespace  (. calls :namespace)
+             :lines      (. calls :lines)
+             :extmarks   (. calls :extmarks)
+             :line-count (widget.render 5)})))))

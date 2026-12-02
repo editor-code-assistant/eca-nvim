@@ -4,9 +4,9 @@
 (deftest render
   (testing "exposes the number of frames"
     (is (= 10
-           (spinner.frame-count))))
+          (spinner.frame-count))))
 
   (testing "wraps the zero-based frame index"
     (is (= ["⠋" "⠋"]
-           [(. (spinner.render {:frame 0}) :text)
-            (. (spinner.render {:frame 10}) :text)]))))
+          [(. (spinner.render {:frame 0}) :text)
+           (. (spinner.render {:frame 10}) :text)]))))

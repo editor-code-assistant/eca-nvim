@@ -45,9 +45,9 @@
   (and config-path
        (= (length paths) 1)
        (accumulate [result false _ input (ipairs paths)]
-                   (or result
-                       (same-path? (scan-path.absolute root input)
-                                   config-path)))))
+         (or result
+             (same-path? (scan-path.absolute root input)
+               config-path)))))
 
 (defn- config-file-kept?
   [file config-path]
@@ -56,12 +56,12 @@
 (defn- without-config-file-item
   [file config-path]
   (when (config-file-kept? file config-path)
-        file))
+    file))
 
 (defn- without-config-file-result
   [files config-path]
   (icollect [_ file (ipairs files)]
-            (without-config-file-item file config-path)))
+    (without-config-file-item file config-path)))
 
 (defn without-config-file
   [files config-path]
@@ -88,7 +88,7 @@
   [inputs config-path]
   (let [result []]
     (each [_ input (ipairs inputs)]
-          (append-config-input result input))
+      (append-config-input result input))
     (append-config-input result config-path)))
 
 (defn discovery-inputs
@@ -105,7 +105,7 @@
   [state file source output]
   (table.insert state.formatted {:path file.absolute :relative file.relative :source source :text output})
   (when (not= source output)
-        (table.insert state.changed file.relative))
+    (table.insert state.changed file.relative))
   state)
 
 (defn- run-files-error
@@ -130,7 +130,7 @@
   [item]
   (let [(ok renamed error) (pcall os.rename item.temp item.path)]
     (when (or (not ok) (not renamed))
-          {:path item.relative :error (or error "could not rename temporary file")})))
+      {:path item.relative :error (or error "could not rename temporary file")})))
 
 (defn- rename-step
   [rename-failure item]
@@ -190,7 +190,7 @@
   [state item]
   (table.insert state.formatted item)
   (when (not= item.source item.text)
-        (table.insert state.changed item.relative))
+    (table.insert state.changed item.relative))
   state)
 
 (defn- write-success-result

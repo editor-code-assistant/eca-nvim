@@ -22,7 +22,7 @@
   [line]
   (let [text (string.gsub line "\n+$" "")]
     (each [part (string.gmatch text "[^\n]+")]
-          (default-print-line part))))
+      (default-print-line part))))
 
 (defn- config-default
   [cfg key default]
@@ -45,7 +45,7 @@
 (defn- load-parser
   [name]
   (when name
-        (load-parser-result-call name)))
+    (load-parser-result-call name)))
 
 (defn- config-load-error
   [path error]
@@ -150,17 +150,17 @@
 (defn- compile-exclusion-entry
   [entry]
   (when entry.path
-        (matcher.compile-pattern entry.path))
+    (matcher.compile-pattern entry.path))
   (when entry.pattern
-        (matcher.compile-pattern entry.pattern))
+    (matcher.compile-pattern entry.pattern))
   (when entry.code
-        (matcher.compile-pattern entry.code)))
+    (matcher.compile-pattern entry.code)))
 
 (defn- compile-exclusion-patterns-step
   [exclusions index recurse]
   (when (<= index (length exclusions))
-        (compile-exclusion-entry (. exclusions index))
-        (recurse exclusions (+ index 1) recurse)))
+    (compile-exclusion-entry (. exclusions index))
+    (recurse exclusions (+ index 1) recurse)))
 
 (defn- compile-exclusion-patterns
   [exclusions index recurse]
@@ -215,8 +215,8 @@
     (if parser-error
       (git.emit-git-error context.printer parser-error)
       (format.run-files (table-update.update context {:matcher (matcher.vim-path-matcher context.cfg.workspace.paths)})
-                        parser
-                        files))))
+        parser
+        files))))
 
 (defn- run-format-discovery
   [root parsed cfg config-path]

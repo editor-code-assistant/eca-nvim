@@ -22,22 +22,22 @@
         original-footer-bar (. package.loaded :eca.ui.widgets.footer-bar)]
     (tset package.loaded :eca.ui.components.lualine (or (. mocks :lualine) {}))
     (tset package.loaded :eca.ui.components.bar-items
-          (or (. mocks :bar-items) {}))
+      (or (. mocks :bar-items) {}))
     (tset package.loaded :eca.ui.widgets.footer-bar nil)
     (with-cleanup (fn []
                     (tset package.loaded :eca.ui.components.lualine
-                          original-lualine)
+                      original-lualine)
                     (tset package.loaded :eca.ui.components.bar-items
-                          original-bar-items)
+                      original-bar-items)
                     (tset package.loaded :eca.ui.widgets.footer-bar
-                          original-footer-bar))
+                      original-footer-bar))
 
-                  (fn []
-                    (with-api-stub :nvim_create_autocmd
-                                   (fn [_ _] nil)
+      (fn []
+        (with-api-stub :nvim_create_autocmd
+          (fn [_ _] nil)
 
-                                   (fn []
-                                     (f (require :eca.ui.widgets.footer-bar))))))))
+          (fn []
+            (f (require :eca.ui.widgets.footer-bar))))))))
 
 (defn- lualine-scenario
   [items]
@@ -50,8 +50,8 @@
                                     :bar-items {:render (fn [_]
                                                           (error "bar-items.render should not be called"))}}
 
-                                   (fn [footer-bar]
-                                     (footer-bar.create 1 2 items)))
+                    (fn [footer-bar]
+                      (footer-bar.create 1 2 items)))
 
      :setup-calls setup-calls}))
 
@@ -64,8 +64,8 @@
                                                            (table.insert render-calls opts)
                                                            :rendered)}}
 
-                                    (fn [footer-bar]
-                                      (footer-bar.create 1 2 items)))
+                     (fn [footer-bar]
+                       (footer-bar.create 1 2 items)))
 
      :render-calls render-calls}))
 
@@ -73,75 +73,75 @@
   [f]
   (let [captured {:value nil}]
     (with-api-stub :nvim_set_option_value
-                   (fn [name value opts] (set captured.value [name value opts]))
+      (fn [name value opts] (set captured.value [name value opts]))
 
-                   (fn []
-                     (f)
-                     (. captured :value)))))
+      (fn []
+        (f)
+        (. captured :value)))))
 
 (defn- create-scenario
   [items]
   (with-footer-bar {}
-                   (fn [footer-bar]
-                     (footer-bar.create 1 2 items))))
+    (fn [footer-bar]
+      (footer-bar.create 1 2 items))))
 
 (deftest create
   (testing "get-state returns the initial items"
     (let [widget (create-scenario [{:value :initial}])]
       (is (= [{:value :initial}]
-             (widget.get-state)))))
+            (widget.get-state)))))
 
   (testing "nil initial items become an empty table"
     (let [widget (create-scenario nil)]
       (is (= []
-             (widget.get-state))))))
+            (widget.get-state))))))
 
 (deftest render
   (testing "returns zero"
     (let [{: widget} (lualine-scenario [{:value :one}])]
       (is (= 0
-             (widget.render)))))
+            (widget.render)))))
 
   (testing "passes the items to lualine.setup when lualine is available"
     (let [{: widget : setup-calls} (lualine-scenario [{:value :one}])]
       (widget.render)
       (is (= [[{:value :one}]]
-             setup-calls))))
+            setup-calls))))
 
   (testing "renders bar-items with the items when lualine is unavailable"
     (let [{: widget : render-calls} (native-scenario [{:value :two}])]
       (capture-set-option widget.render)
       (is (= [{:items [{:value :two}]}]
-             render-calls))))
+            render-calls))))
 
   (testing "sets the native statusline when lualine is unavailable"
     (let [{: widget} (native-scenario [{:value :two}])]
       (is (= [:statusline :rendered {}]
-             (capture-set-option widget.render))))))
+            (capture-set-option widget.render))))))
 
 (deftest update
   (testing "before render does not apply"
     (let [{: widget : setup-calls} (lualine-scenario [{:value :initial}])]
       (widget.update [{:value :updated}])
       (is (= []
-             setup-calls))))
+            setup-calls))))
 
   (testing "before render updates the state"
     (let [{: widget} (lualine-scenario [{:value :initial}])]
       (widget.update [{:value :updated}])
       (is (= [{:value :updated}]
-             (widget.get-state)))))
+            (widget.get-state)))))
 
   (testing "after render applies the new items"
     (let [{: widget : setup-calls} (lualine-scenario [{:value :initial}])]
       (widget.render)
       (widget.update [{:value :later}])
       (is (= [[{:value :initial}] [{:value :later}]]
-             setup-calls))))
+            setup-calls))))
 
   (testing "get-state reflects later updates"
     (let [{: widget} (lualine-scenario [{:value :initial}])]
       (widget.update [{:value :updated}])
       (widget.update [{:value :later}])
       (is (= [{:value :later}]
-             (widget.get-state))))))
+            (widget.get-state))))))

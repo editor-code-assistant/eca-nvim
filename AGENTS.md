@@ -11,6 +11,7 @@ Read docs/CONTRIBUTING.md first; its rules apply to you.
  - `make test`
  - `make lint`
  - `make style`
+- Solve `lint` findings by refactoring code and never change or relax any rule without user approval.
 - run `make fmt` (or check with `make fmt-check`) too.
 - Changed-file style and info checks must be clean before completion. Keep generated Lua in sync and report lint findings.
 - Never hand-edit `lua/`.

@@ -23,12 +23,12 @@
 (defn- form-for-node
   [forms path node]
   (let [form (ast.form-for-node forms node
-                                {:line     node.open.line
-                                 :col      node.open.col
-                                 :end-line node.close.line
-                                 :end-col  (+ node.close.col 1)
-                                 :form     (.. path " > " (or (ast.list-head node) "form"))
-                                 :node     node})
+               {:line     node.open.line
+                :col      node.open.col
+                :end-line node.close.line
+                :end-col  (+ node.close.col 1)
+                :form     (.. path " > " (or (ast.list-head node) "form"))
+                :node     node})
         head (ast.list-head node)]
     (core.assoc form :form (vim.fn.substitute form.form "top#\\d\\+$" (.. head "#1") ""))))
 
@@ -38,14 +38,14 @@
         selected (and (registry.enabled? policy rule)
                       (or policy.options.forms []))]
     (each [_ node (ipairs (traverse.executable-nodes source
-                                                     (fn [candidate]
-                                                       (and (contains? selected (ast.list-head candidate) 1)
-                                                            (single-binding? candidate)))))]
-          (table.insert result
-                        (registry.finding path
-                                          (form-for-node forms path node)
-                                          (registry.rule-severity policy rule)
-                                          rule
-                                          "avoid introducing a local binding for a single body expression"
-                                          node)))
+                            (fn [candidate]
+                              (and (contains? selected (ast.list-head candidate) 1)
+                                   (single-binding? candidate)))))]
+      (table.insert result
+        (registry.finding path
+          (form-for-node forms path node)
+          (registry.rule-severity policy rule)
+          rule
+          "avoid introducing a local binding for a single body expression"
+          node)))
     result))

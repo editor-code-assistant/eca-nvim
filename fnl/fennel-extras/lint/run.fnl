@@ -32,7 +32,7 @@
 (defn- append-stale-item
   [result exclusion findings config-path matcher policy]
   (when (not (matching-exclusion? exclusion findings matcher 1))
-        (table.insert result (stale-exclusion exclusion config-path policy)))
+    (table.insert result (stale-exclusion exclusion config-path policy)))
   result)
 
 (defn- append-stale-step
@@ -73,13 +73,13 @@
         (findings error) (lint.check file.source context)]
     (if error
       (values nil
-              {:message error.message :line error.line :col error.col :path file.path})
+        {:message error.message :line error.line :col error.col :path file.path})
       (values (annotate-findings findings file.source 1 annotate-findings) nil))))
 
 (defn- append-findings
   [result findings]
   (each [_ finding (ipairs findings)]
-        (table.insert result finding))
+    (table.insert result finding))
   result)
 
 (defn- lint-files-at-step
@@ -108,7 +108,7 @@
 (defn- append-scoped-exclusion
   [result exclusion paths matcher]
   (when (or (= paths nil) (path-in-scope? paths (exclusion-path exclusion) matcher 1))
-        (table.insert result exclusion))
+    (table.insert result exclusion))
   result)
 
 (defn- scoped-exclusions-step
@@ -125,7 +125,7 @@
 (defn- append-stale-findings
   [source stale]
   (each [_ finding (ipairs stale)]
-        (table.insert source finding))
+    (table.insert source finding))
   source)
 
 (defn- diagnostics

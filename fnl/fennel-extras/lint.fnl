@@ -93,7 +93,7 @@
   (let [normalized (normalize-finding finding)]
     (when (and (selected? finding forms scope)
                (not (excluded? exclusions normalized source matcher 1)))
-          (table.insert result normalized)))
+      (table.insert result normalized)))
   result)
 
 (defn- filter-findings-step
@@ -129,13 +129,13 @@
   [rule index value]
   (let [copy {}]
     (each [key item (pairs value)]
-          (tset copy key item))
+      (tset copy key item))
     (core.assoc copy :rule rule :instance index)))
 
 (defn- append-context-values
   [result rule index entries]
   (each [_ value (ipairs entries)]
-        (table.insert result (copy-context-exclusion rule index value)))
+    (table.insert result (copy-context-exclusion rule index value)))
   result)
 
 (defn- append-context-entry
@@ -147,7 +147,7 @@
 (defn- append-context-entries
   [result rule entries]
   (each [index entry (ipairs entries)]
-        (append-context-entry result rule index entry))
+    (append-context-entry result rule index entry))
   result)
 
 (defn- append-context-rule
@@ -175,8 +175,8 @@
   [rules design]
   (let [merged (core.merge rules)]
     (each [rule entries (pairs design)]
-          (when (= (. merged rule) nil)
-                (tset merged rule entries)))
+      (when (= (. merged rule) nil)
+        (tset merged rule entries)))
     (if (and (. merged "form-child-count")
              (. merged "child-count"))
       (core.assoc merged "form-child-count" nil)
@@ -185,15 +185,15 @@
 (defn- context-lint-value
   [context]
   (let [rules  (merge-context-rules (context-lint-rules context)
-                                    (context-design-rules context))
+                 (context-design-rules context))
         design (context-design-rules context)]
     {:rules rules :design (and context.design {:rules design})}))
 
 (defn- append-context-exclusions
   [result raw-policy]
   (each [_ item (ipairs (registry.instances raw-policy))]
-        (each [_ exclusion (ipairs (or item.value.exclusions []))]
-              (table.insert result (copy-context-exclusion item.rule item.index exclusion))))
+    (each [_ exclusion (ipairs (or item.value.exclusions []))]
+      (table.insert result (copy-context-exclusion item.rule item.index exclusion))))
   result)
 
 (defn- context-exclusions
@@ -203,7 +203,7 @@
 (defn- regex-exclusion-error-entry
   [entry matcher index]
   (when (and (or entry.pattern entry.code) (= matcher nil))
-        {:message (.. "lint exclusion " index ": regex selectors require a matcher")}))
+    {:message (.. "lint exclusion " index ": regex selectors require a matcher")}))
 
 (defn- regex-exclusion-error
   [exclusions matcher index]
@@ -215,7 +215,7 @@
 (defn- context-policy
   [context]
   (core.merge (context-lint-value context)
-              {:matcher (. context :matcher)}))
+    {:matcher (. context :matcher)}))
 
 (defn- context-matcher-error
   [context exclusions]
@@ -224,14 +224,14 @@
 (defn- known-rule?
   [name]
   (accumulate [found false _ rule (ipairs (registry.rule-names))]
-              (or found (= rule name))))
+    (or found (= rule name))))
 
 (defn- known-rules
   [rules]
   (let [result {}]
     (each [name value (pairs rules)]
-          (when (known-rule? name)
-                (tset result name value)))
+      (when (known-rule? name)
+        (tset result name value)))
     result))
 
 (defn- context-validation-error

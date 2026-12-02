@@ -4,5 +4,5 @@
 (deftest groups
   (testing "exposes the public highlight names"
     (is (= ["WarningMsg" "DiagnosticOk"]
-           [(. (. highlights.groups :EcaSpinner) :link)
-            (. (. highlights.groups :EcaButtonAccept) :link)]))))
+          [(. (. highlights.groups :EcaSpinner) :link)
+           (. (. highlights.groups :EcaButtonAccept) :link)]))))

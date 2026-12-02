@@ -10,7 +10,7 @@
       (widget.select-tab :logs)
       (widget.remove-tab :logs)
       (is (= :chat
-             (. (widget.get-state) :active-id))))))
+            (. (widget.get-state) :active-id))))))
 
 (deftest render
   (testing "writes tabline options with active and inactive tab formatting"
@@ -24,4 +24,4 @@
       (is (= [[:global :tabline
                "%#EcaTabActive# Chat %#Normal#│%#EcaTabInactive# Logs "]
               [:global :showtabline 2]]
-             options)))))
+            options)))))
