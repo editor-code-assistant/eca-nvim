@@ -313,3 +313,58 @@
           "fnl/app.fnl > top#1 > cond#1"]
         (icollect [_ item (ipairs (identity.forms "(target (cond ok value))" "fnl/app.fnl"))]
           item.form))))
+
+(deftest generalized-child-count-form-selection
+  (testing "checks nested case with the configured minimum count"
+    (let [policy {:child-count [{:severity   "warning"
+                                 :applies-to {:forms ["case"]}
+                                 :options    {:min-count 7}
+                                 :exclusions []}]}
+          result (findings-for "(target (case value a b c d e))" "fnl/app.fnl" policy)]
+      (is (= [["child-count" "fnl/app.fnl > top#1 > case@1:9"]]
+            (identities result)))))
+
+  (testing "checks a nested unlisted form selected through forms"
+    (let [policy {:child-count [{:severity   "warning"
+                                 :applies-to {:forms ["future-form"]}
+                                 :options    {:min-count 3}
+                                 :exclusions []}]}
+          result (findings-for "(target (future-form one))" "fnl/app.fnl" policy)]
+      (is (= [["child-count" "fnl/app.fnl > top#1 > future-form@1:9"]]
+            (identities result)))))
+
+  (testing "ignores quoted case data"
+    (let [policy {:child-count [{:severity   "warning"
+                                 :applies-to {:forms ["case"]}
+                                 :options    {:min-count 7}
+                                 :exclusions []}]}
+          result (findings-for "(target '(case value a))" "fnl/app.fnl" policy)]
+      (is (= []
+            (identities result)))))
+
+  (testing "ignores explicitly quoted case data"
+    (let [policy {:child-count [{:severity   "warning"
+                                 :applies-to {:forms ["case"]}
+                                 :options    {:min-count 7}
+                                 :exclusions []}]}
+          result (findings-for "(target (quote (case value a)))" "fnl/app.fnl" policy)]
+      (is (= []
+            (identities result)))))
+
+  (testing "checks executable case forms inside unquote"
+    (let [policy {:child-count [{:severity   "warning"
+                                 :applies-to {:forms ["case"]}
+                                 :options    {:min-count 7}
+                                 :exclusions []}]}
+          result (findings-for "(target `(foo ,(case value a)))" "fnl/app.fnl" policy)]
+      (is (= [["child-count" "fnl/app.fnl > top#1 > case@1:16"]]
+            (identities result)))))
+
+  (testing "ignores case forms in quasiquote data without unquote"
+    (let [policy {:child-count [{:severity   "warning"
+                                 :applies-to {:forms ["case"]}
+                                 :options    {:min-count 7}
+                                 :exclusions []}]}
+          result (findings-for "(target `(foo (case value a)))" "fnl/app.fnl" policy)]
+      (is (= []
+            (identities result))))))

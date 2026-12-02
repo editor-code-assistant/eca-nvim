@@ -408,4 +408,67 @@ local function _53_()
   assert_5_auto.same(expected_6_auto, actual_7_auto)
   return true
 end
-return require("plenary.busted").describe("nested-cond-identities", _53_)
+require("plenary.busted").describe("nested-cond-identities", _53_)
+local function _55_()
+  local function _56_()
+    local policy = {["child-count"] = {{severity = "warning", ["applies-to"] = {forms = {"case"}}, options = {["min-count"] = 7}, exclusions = {}}}}
+    local result = findings_for("(target (case value a b c d e))", "fnl/app.fnl", policy)
+    local assert_5_auto = require("luassert")
+    local expected_6_auto = {{"child-count", "fnl/app.fnl > top#1 > case@1:9"}}
+    local actual_7_auto = identities(result)
+    assert_5_auto.same(expected_6_auto, actual_7_auto)
+    return true
+  end
+  require("plenary.busted").it("checks nested case with the configured minimum count", _56_)
+  local function _57_()
+    local policy = {["child-count"] = {{severity = "warning", ["applies-to"] = {forms = {"future-form"}}, options = {["min-count"] = 3}, exclusions = {}}}}
+    local result = findings_for("(target (future-form one))", "fnl/app.fnl", policy)
+    local assert_5_auto = require("luassert")
+    local expected_6_auto = {{"child-count", "fnl/app.fnl > top#1 > future-form@1:9"}}
+    local actual_7_auto = identities(result)
+    assert_5_auto.same(expected_6_auto, actual_7_auto)
+    return true
+  end
+  require("plenary.busted").it("checks a nested unlisted form selected through forms", _57_)
+  local function _58_()
+    local policy = {["child-count"] = {{severity = "warning", ["applies-to"] = {forms = {"case"}}, options = {["min-count"] = 7}, exclusions = {}}}}
+    local result = findings_for("(target '(case value a))", "fnl/app.fnl", policy)
+    local assert_5_auto = require("luassert")
+    local expected_6_auto = {}
+    local actual_7_auto = identities(result)
+    assert_5_auto.same(expected_6_auto, actual_7_auto)
+    return true
+  end
+  require("plenary.busted").it("ignores quoted case data", _58_)
+  local function _59_()
+    local policy = {["child-count"] = {{severity = "warning", ["applies-to"] = {forms = {"case"}}, options = {["min-count"] = 7}, exclusions = {}}}}
+    local result = findings_for("(target (quote (case value a)))", "fnl/app.fnl", policy)
+    local assert_5_auto = require("luassert")
+    local expected_6_auto = {}
+    local actual_7_auto = identities(result)
+    assert_5_auto.same(expected_6_auto, actual_7_auto)
+    return true
+  end
+  require("plenary.busted").it("ignores explicitly quoted case data", _59_)
+  local function _60_()
+    local policy = {["child-count"] = {{severity = "warning", ["applies-to"] = {forms = {"case"}}, options = {["min-count"] = 7}, exclusions = {}}}}
+    local result = findings_for("(target `(foo ,(case value a)))", "fnl/app.fnl", policy)
+    local assert_5_auto = require("luassert")
+    local expected_6_auto = {{"child-count", "fnl/app.fnl > top#1 > case@1:16"}}
+    local actual_7_auto = identities(result)
+    assert_5_auto.same(expected_6_auto, actual_7_auto)
+    return true
+  end
+  require("plenary.busted").it("checks executable case forms inside unquote", _60_)
+  local function _61_()
+    local policy = {["child-count"] = {{severity = "warning", ["applies-to"] = {forms = {"case"}}, options = {["min-count"] = 7}, exclusions = {}}}}
+    local result = findings_for("(target `(foo (case value a)))", "fnl/app.fnl", policy)
+    local assert_5_auto = require("luassert")
+    local expected_6_auto = {}
+    local actual_7_auto = identities(result)
+    assert_5_auto.same(expected_6_auto, actual_7_auto)
+    return true
+  end
+  return require("plenary.busted").it("ignores case forms in quasiquote data without unquote", _61_)
+end
+return require("plenary.busted").describe("generalized-child-count-form-selection", _55_)

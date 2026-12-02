@@ -13,10 +13,7 @@ local spec_rule = require("fennel-extras.lint.rules.spec")
 local size_rule = require("fennel-extras.lint.rules.size")
 local form_chain_rule = require("fennel-extras.lint.rules.form-chain")
 local binding_rule = require("fennel-extras.lint.rules.binding")
-local root_forms = ast["root-forms"]
-local list_head = ast["list-head"]
-local import_macros_3f = ast["import-macros?"]
-local has_module_import_3f = ast["has-module-import?"]
+local executable = require("fennel-extras.lint.rules.executable")
 local enabled_3f = registry["enabled?"]
 local defaults
 do
@@ -31,7 +28,7 @@ local function update_check_state(state, import_info, head, policy)
 end
 local function check_state_step(nodes, index, state, policy, recurse)
   local node = nodes[index]
-  return recurse(nodes, (index + 1), update_check_state(state, import_macros_3f(node), list_head(node), policy), policy)
+  return recurse(nodes, (index + 1), update_check_state(state, ast["import-macros?"](node), ast["list-head"](node), policy), policy)
 end
 local function check_state(nodes, index, state, policy)
   if (index > #nodes) then
@@ -51,7 +48,7 @@ local function contains_3f(items, target, index)
 end
 local function evaluate_form(path, form, forms, policy)
   local node = form.node
-  local head = list_head(node)
+  local head = ast["list-head"](node)
   local findings = {}
   if enabled_3f(policy, "form-child-count") then
     spec_rule["form-child-count-finding"](findings, path, form, policy, node)
@@ -80,32 +77,78 @@ local function append_file_size_findings(findings, path, policy, source)
     return findings
   end
 end
+local function fallback_form(path, forms, node)
+  local head = ast["list-head"](node)
+  local nearest = ast["nearest-form"](forms, node)
+  local prefix
+  if nearest then
+    prefix = nearest.form
+  else
+    prefix = path
+  end
+  return {form = (prefix .. " > " .. head .. "@" .. node.open.line .. ":" .. node.open.col), line = node.open.line, col = node.open.col, ["end-line"] = node.close.line, ["end-col"] = (node.close.col + 1), node = node}
+end
+local function append_generalized_node_result(result, path, policy, node, form)
+  spec_rule["child-count-finding"](result, path, form, policy, node)
+  return result
+end
+local function append_generalized_node(result, path, forms, policy, node)
+  if ast["form-for-node"](forms, node, nil) then
+    return result
+  else
+    return append_generalized_node_result(result, path, policy, node, fallback_form(path, forms, node))
+  end
+end
+local function append_generalized_nodes(findings, path, forms, policy, nodes)
+  if enabled_3f(policy, "child-count") then
+    local result = findings
+    for _, node in ipairs(nodes) do
+      result = append_generalized_node(result, path, forms, policy, node)
+    end
+    return result
+  else
+    return findings
+  end
+end
+local function append_generalized_child_count_findings(findings, path, forms, policy, source)
+  local nodes, error = executable["executable-nodes"](source)
+  if (error == nil) then
+    return append_generalized_nodes(findings, path, forms, policy, nodes)
+  else
+    local _ = error
+    return findings
+  end
+end
 local function check_result(path, forms, policy, source, state)
   local findings = append_file_size_findings({}, path, policy, source)
   local findings0 = append_all(findings, module_rule["required-form-finding"](path, source, policy))
   local findings1 = append_form_findings(findings0, path, forms, policy, source)
-  local findings2 = append_all(findings1, binding_rule.findings(path, forms, policy, source, "binding"))
+  local findings2 = append_generalized_child_count_findings(findings1, path, forms, policy, source)
+  local findings3 = append_all(findings2, binding_rule.findings(path, forms, policy, source, "binding"))
   if enabled_3f(policy, "form-chain") then
-    return append_all(findings2, form_chain_rule.findings(path, forms, policy, source, "form-chain"))
+    return append_all(findings3, form_chain_rule.findings(path, forms, policy, source, "form-chain"))
   else
-    return findings2
+    return findings3
+  end
+end
+local function instance_finding(finding, instance)
+  local with_instance = core.assoc(finding, "instance", instance.index)
+  if instance.value.description then
+    return core.assoc(with_instance, "description", instance.value.description)
+  else
+    return with_instance
   end
 end
 local function check_instance(path, forms, policy, source, instance)
   local instance_policy = registry["evaluator-policy"](policy, instance.rule, instance.value)
-  local state = check_state(root_forms(source), 1, {["module-import"] = false}, instance_policy)
+  local state = check_state(ast["root-forms"](source), 1, {["module-import"] = false}, instance_policy)
   local result = check_result(path, forms, instance_policy, source, state)
   local tbl_26_ = {}
   local i_27_ = 0
   for _, finding in ipairs(result) do
     local val_28_
     if registry["instance-applies-to?"](instance.rule, instance.value, finding, policy.matcher) then
-      local with_instance = core.assoc(finding, "instance", instance.index)
-      if instance.value.description then
-        val_28_ = core.assoc(with_instance, "description", instance.value.description)
-      else
-        val_28_ = with_instance
-      end
+      val_28_ = instance_finding(finding, instance)
     else
       val_28_ = nil
     end

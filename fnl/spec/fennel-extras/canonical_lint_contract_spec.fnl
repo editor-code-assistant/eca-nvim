@@ -157,8 +157,9 @@
     (let [rules   (. (config.load ".fnl-extras.fnl") :lint :rules)
           entries (. rules :child-count)
           first   (. entries 4)
-          second  (. entries 5)]
-      (is (and (= 5
+          second  (. entries 5)
+          third   (. entries 6)]
+      (is (and (= 6
                  (length entries))
                (= "info"
                  first.severity)
@@ -173,8 +174,19 @@
                (vim.deep_equal ["cond"] second.applies-to.forms)
                (= 6
                  second.options.min-count)
-               (= "prefer if over cond with fewer than three predicate/body clauses."
-                 second.description))))))
+               (= true
+                 second.options.direct)
+               (= "prefer `if` over `cond` with fewer than three predicate/body clauses."
+                 second.description)
+               (= "info"
+                 third.severity)
+               (vim.deep_equal ["case"] third.applies-to.forms)
+               (= 7
+                 third.options.min-count)
+               (= true
+                 third.options.direct)
+               (= "prefer `if` over `case` with fewer than three predicate/body clauses."
+                 third.description))))))
 
 (deftest canonical-module-selector-cardinality
   (testing "module-import require rejects multiple semantic singleton modules"
@@ -241,6 +253,7 @@
     (let [loaded        (config.load ".fnl-extras.fnl")
           rules         (. loaded :lint :rules)
           or-instance   (. rules :child-count 3)
+          and-instance  (. rules :form-chain 2)
           if-instance   (. rules :form-chain 3)
           when-instance (. rules :form-chain 4)]
       (is (and or-instance
@@ -256,6 +269,15 @@
                  (. or-instance :options :max-count))
                (= true
                  (. or-instance :options :direct))
+               and-instance
+               (= "keep `and` operands simple; extract conditional logic into private functions."
+                 (. and-instance :description))
+               (vim.deep_equal {:files ["^fennel-extras/"]
+                                :forms ["and" "or" "when" "when-let" "if" "if-let" "cond" "case"]}
+                 (. and-instance :applies-to))
+               (vim.deep_equal [["and" :form]
+                                ["and" :forms-between :form]]
+                 (. and-instance :options :forbidden-chains))
                if-instance
                (= "Avoid nested `if` forms; they make control flow harder to read."
                  (. if-instance :description))

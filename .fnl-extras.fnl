@@ -83,14 +83,14 @@
                            :applies-to  {:files ["^fennel-extras/"]
                                          :forms ["cond"]}
                            :options     {:min-count 6 ;; three predicate/body clauses
-                                         :direct    true}
+                                          :direct    true}
                            :exclusions  []}
                           {:severity    :info
                            :description "prefer `if` over `case` with fewer than three predicate/body clauses."
                            :applies-to  {:files ["^fennel-extras/"]
                                          :forms ["case"]}
                            :options     {:min-count 7 ;; one initial parameter and three predicate/body clauses
-                                         :direct    true}
+                                          :direct    true}
                            :exclusions  []}]
           :module-import [{:severity    :error
                            :description "standardize shared core access through the conventional core binding"

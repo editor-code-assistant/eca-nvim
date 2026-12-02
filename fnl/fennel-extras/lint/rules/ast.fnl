@@ -247,12 +247,6 @@
       count
       (count-is-child node child index count count-is testing-form assertion-form))))
 
-(defn append-nodes
-  [target nodes]
-  (each [_ node (ipairs nodes)]
-    (table.insert target node))
-  target)
-
 (defn- skip-first-form-step
   [index value]
   (when (> index 1)

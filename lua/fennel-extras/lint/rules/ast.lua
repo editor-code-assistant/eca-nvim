@@ -309,17 +309,6 @@ do
   _2amodule_2a["count-is"] = count_is0
   count_is = _2amodule_2a["count-is"]
 end
-local append_nodes
-do
-  local function append_nodes0(target, nodes)
-    for _, node in ipairs(nodes) do
-      table.insert(target, node)
-    end
-    return target
-  end
-  _2amodule_2a["append-nodes"] = append_nodes0
-  append_nodes = _2amodule_2a["append-nodes"]
-end
 local function skip_first_form_step(index, value)
   if (index > 1) then
     return value
