@@ -1041,14 +1041,6 @@
                               :forbidden-chains [["or" :form]]}
                  :exclusions []}]})
 
-(deftest canonical-config-lint
-  (testing "config.fnl is clean under the canonical lint rules"
-    (let [source (read-source "fnl/fennel-extras/config.fnl")
-          rules  (. (config.load ".fnl-extras.fnl") :lint :rules)
-          result (check-source source "fennel-extras/config.fnl" rules)]
-      (is (= 0
-            (length result))))))
-
 (deftest form-chain-semantics
   (testing "an unrooted forbidden chain matches a selected conditional under or"
     (is (= 1

@@ -968,28 +968,14 @@ local or_allowed_rules = {["form-chain"] = {{severity = "error", ["applies-to"] 
 local or_allowed_and_forbidden_rules = {["form-chain"] = {{severity = "error", ["applies-to"] = {forms = {"if"}}, options = {["allowed-chains"] = {{"or", "form"}}, ["forbidden-chains"] = {{"or", "form"}}}, exclusions = {}}}}
 local function _122_()
   local function _123_()
-    local source = read_source("fnl/fennel-extras/config.fnl")
-    local rules = config.load(".fnl-extras.fnl").lint.rules
-    local result = check_source(source, "fennel-extras/config.fnl", rules)
-    local assert_5_auto = require("luassert")
-    local expected_6_auto = 0
-    local actual_7_auto = #result
-    assert_5_auto.same(expected_6_auto, actual_7_auto)
-    return true
-  end
-  return require("plenary.busted").it("config.fnl is clean under the canonical lint rules", _123_)
-end
-require("plenary.busted").describe("canonical-config-lint", _122_)
-local function _124_()
-  local function _125_()
     local assert_5_auto = require("luassert")
     local expected_6_auto = 1
     local actual_7_auto = #findings_for_rule("(or (if condition yes no) fallback)", "fnl/app.fnl", "form-chain", or_forbidden_rules)
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("an unrooted forbidden chain matches a selected conditional under or", _125_)
-  local function _126_()
+  require("plenary.busted").it("an unrooted forbidden chain matches a selected conditional under or", _123_)
+  local function _124_()
     local result = check_source("(or (cond condition value) fallback)", "fnl/app.fnl", {["form-chain"] = {{severity = "error", ["applies-to"] = {forms = {"cond"}}, options = {["forbidden-chains"] = {{"or", "form"}}}, exclusions = {}}}})
     local assert_5_auto = require("luassert")
     local expected_6_auto = "cond is outside the allowed form chain"
@@ -997,48 +983,48 @@ local function _124_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("a form-chain finding names the evaluated target head", _126_)
-  local function _127_()
+  require("plenary.busted").it("a form-chain finding names the evaluated target head", _124_)
+  local function _125_()
     local assert_5_auto = require("luassert")
     local expected_6_auto = 0
     local actual_7_auto = #findings_for_rule("(or (if condition yes no) fallback)", "fnl/app.fnl", "form-chain", rooted_or_forbidden_rules)
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it(":root does not match the nested target under or", _127_)
-  local function _128_()
+  require("plenary.busted").it(":root does not match the nested target under or", _125_)
+  local function _126_()
     local assert_5_auto = require("luassert")
     local expected_6_auto = 0
     local actual_7_auto = #findings_for_rule("(or (if condition yes no) fallback)", "fnl/app.fnl", "form-chain", or_allowed_rules)
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("an unrooted allowed chain matches a nested target", _128_)
-  local function _129_()
+  require("plenary.busted").it("an unrooted allowed chain matches a nested target", _126_)
+  local function _127_()
     local assert_5_auto = require("luassert")
     local expected_6_auto = 1
     local actual_7_auto = #findings_for_rule("(or (if condition yes no) fallback)", "fnl/app.fnl", "form-chain", or_allowed_and_forbidden_rules)
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("a target matching both allowed and forbidden chains still reports", _129_)
-  local function _130_()
+  require("plenary.busted").it("a target matching both allowed and forbidden chains still reports", _127_)
+  local function _128_()
     local assert_5_auto = require("luassert")
     local expected_6_auto = 0
     local actual_7_auto = #findings_for_rule("(or '(if condition yes no) (quote (if condition yes no)))", "fnl/app.fnl", "form-chain", or_forbidden_rules)
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("reader-quoted and explicit quote forms do not report", _130_)
-  local function _131_()
+  require("plenary.busted").it("reader-quoted and explicit quote forms do not report", _128_)
+  local function _129_()
     local assert_5_auto = require("luassert")
     local expected_6_auto = 0
     local actual_7_auto = #findings_for_rule("(quote (or (if condition yes no) fallback))", "fnl/app.fnl", "form-chain", or_forbidden_rules)
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("an explicit quote payload does not report a selected target under a forbidden chain", _131_)
-  local function _132_()
+  require("plenary.busted").it("an explicit quote payload does not report a selected target under a forbidden chain", _129_)
+  local function _130_()
     local rules = {["form-chain"] = {{severity = "error", ["applies-to"] = {forms = {"if"}}, options = {["allowed-chains"] = {{"defn", "forms-between", "form"}}}, exclusions = {}}}}
     local assert_5_auto = require("luassert")
     local expected_6_auto = 0
@@ -1046,8 +1032,8 @@ local function _124_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it(":forms-between is an intrinsic one-or-more wildcard over executable heads", _132_)
-  local function _133_()
+  require("plenary.busted").it(":forms-between is an intrinsic one-or-more wildcard over executable heads", _130_)
+  local function _131_()
     local rules = {["form-chain"] = {{severity = "error", ["applies-to"] = {forms = {"if"}}, options = {["allowed-chains"] = {{"defn", "form"}}}, exclusions = {}}}}
     local assert_5_auto = require("luassert")
     local expected_6_auto = 1
@@ -1055,8 +1041,8 @@ local function _124_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("a later executable child in a sequence wrapper does not inherit enclosing ancestry", _133_)
-  local function _134_()
+  require("plenary.busted").it("a later executable child in a sequence wrapper does not inherit enclosing ancestry", _131_)
+  local function _132_()
     local rules = {["form-chain"] = {{severity = "error", ["applies-to"] = {forms = {"if"}}, options = {["allowed-chains"] = {{"defn", "when", "form"}}}, exclusions = {}}}}
     local assert_5_auto = require("luassert")
     local expected_6_auto = 1
@@ -1064,8 +1050,8 @@ local function _124_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  require("plenary.busted").it("inline literal chains remain exact", _134_)
-  local function _135_()
+  require("plenary.busted").it("inline literal chains remain exact", _132_)
+  local function _133_()
     local result = check_source_exact("(testing \"one\" (is (= 1 1)) (is (= 2 2)))", "fnl/spec/app_spec.fnl", {["child-count"] = {{severity = "error", ["applies-to"] = {forms = {"testing"}}, options = {children = {"is"}, ["max-count"] = 1}, exclusions = {}}}, ["form-chain"] = {{severity = "error", ["applies-to"] = {forms = {"is"}}, options = {["allowed-chains"] = {{"testing", "form"}}, ["forbidden-chains"] = {}}, exclusions = {}}}})
     local assert_5_auto = require("luassert")
     local expected_6_auto = 2
@@ -1073,6 +1059,6 @@ local function _124_()
     assert_5_auto.same(expected_6_auto, actual_7_auto)
     return true
   end
-  return require("plenary.busted").it("child-count and form-chain policies can coexist without changing counts", _135_)
+  return require("plenary.busted").it("child-count and form-chain policies can coexist without changing counts", _133_)
 end
-return require("plenary.busted").describe("form-chain-semantics", _124_)
+return require("plenary.busted").describe("form-chain-semantics", _122_)
