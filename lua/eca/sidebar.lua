@@ -1271,7 +1271,15 @@ function M:handle_chat_content_received(params)
   local content = params.content
   local chat_id = params.chatId
 
-  if content.type == "text" then
+  if content.type == "text" and params.role == "system" then
+    -- A notice is its own block, not a part of the answer.
+    -- Older servers send line breaks around it.
+    local notice = vim.trim(content.text or "")
+    if notice ~= "" then
+      self:_finalize_streaming_response()
+      self:_add_message("system", notice)
+    end
+  elseif content.type == "text" then
     -- Handle streaming text content
     self:_handle_streaming_text(content.text)
   elseif content.type == "progress" then
